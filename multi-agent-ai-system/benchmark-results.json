@@ -1,0 +1,9 @@
+{
+  "mode": "synthetic mock, local policy stub",
+  "cases": 40,
+  "routing_correct": 40,
+  "review_gate_passed": 40,
+  "decision_correct": 40,
+  "routing_pct": 100.0,
+  "review_gate_pct": 100.0
+}

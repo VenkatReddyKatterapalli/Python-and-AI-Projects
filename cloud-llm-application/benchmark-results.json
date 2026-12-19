@@ -1,0 +1,9 @@
+{
+  "mode": "in-process ASGI mock",
+  "requests": 100,
+  "concurrency": 10,
+  "http_200": 100,
+  "success_pct": 100.0,
+  "median_ms": 12.46,
+  "p95_ms": 107.03
+}
