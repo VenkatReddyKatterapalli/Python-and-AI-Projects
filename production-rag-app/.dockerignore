@@ -1,0 +1,8 @@
+.env
+.venv
+__pycache__
+.pytest_cache
+qdrant_data
+evaluation_results
+tests
+sample_data

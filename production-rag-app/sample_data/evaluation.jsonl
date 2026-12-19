@@ -1,0 +1,10 @@
+{"question":"How many paid annual leave days do full-time employees receive each calendar year?", "reference":"Full-time employees receive 20 paid annual leave days per calendar year.", "expected_source":"people_policy.md", "answerable":true}
+{"question":"What is the annual learning allowance and what approval is required?", "reference":"INR 25,000 per calendar year; courses must be job-related and approved before purchase.", "expected_source":"people_policy.md", "answerable":true}
+{"question":"Which days are hybrid employees expected to attend the office?", "reference":"Tuesday and Thursday.", "expected_source":"people_policy.md", "answerable":true}
+{"question":"How long are application access logs and backups retained?", "reference":"Application access logs are kept for 90 days and backups for 30 days.", "expected_source":"security_runbook.md", "answerable":true}
+{"question":"What approvals are required for production access?", "reference":"Approval from the manager and the security team.", "expected_source":"security_runbook.md", "answerable":true}
+{"question":"How soon does support acknowledge a P1 incident during service hours?", "reference":"Within 30 minutes.", "expected_source":"customer_support.md", "answerable":true}
+{"question":"What is the initial purchase refund review window and how long does an approved refund take?", "reference":"Refunds can be reviewed within 14 calendar days of initial purchase; approved refunds take 5 to 7 business days.", "expected_source":"customer_support.md", "answerable":true}
+{"question":"What happens to access after cancelling a monthly subscription?", "reference":"Access continues until the end of the current billing period.", "expected_source":"customer_support.md", "answerable":true}
+{"question":"What is the company's CEO's birthday?", "reference":"The provided documents do not specify the CEO's birthday.", "expected_source":null, "answerable":false}
+{"question":"What is the price of the enterprise plan in USD?", "reference":"The provided documents do not list an enterprise plan price.", "expected_source":null, "answerable":false}

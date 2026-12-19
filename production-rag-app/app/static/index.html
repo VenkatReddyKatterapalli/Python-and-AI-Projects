@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DocTrace · Document Q&A</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1523;--panel:#142033;--border:#28364a;--text:#e5ecf7;--muted:#a8b8cf;--accent:#64d8c4;--err:#ffa6a6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:36px 24px 64px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:22px;margin-bottom:28px}
+h1{font-size:28px;letter-spacing:-.8px;margin:0}h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px}a{color:var(--accent)}
+.layout{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:20px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px}label{display:block;font-size:13px;font-weight:650;margin:12px 0 7px}
+input,textarea,button{font:inherit}input,textarea{width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:10px 12px}
+input[type=file]{padding:10px}textarea{min-height:110px;resize:vertical}button{border:0;border-radius:8px;padding:10px 16px;background:var(--accent);color:#092622;font-weight:700;cursor:pointer;margin-top:12px}button:disabled{opacity:.5;cursor:not-allowed}
+.status{white-space:pre-wrap;color:var(--muted);font-size:13px;margin-top:12px;overflow-wrap:anywhere}.error{color:var(--err)}
+#answer{white-space:pre-wrap;line-height:1.7;margin:15px 0;overflow-wrap:anywhere}.source{border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:10px}.source p{color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}
+#sources:empty{display:none}.pill{font-size:12px;color:var(--accent);border:1px solid var(--border);border-radius:6px;padding:4px 8px}.hint{margin-top:18px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}main{padding:20px 14px}header{align-items:flex-start}}
+</style>
+</head>
+<body><main>
+<header><div><h1>DocTrace</h1><div class="muted">Document intelligence with source-grounded answers</div></div><a href="/docs">API docs ↗</a></header>
+<div class="layout">
+<section class="panel">
+<h2>Knowledge base</h2>
+<label for="key">API key (if configured)</label><input id="key" type="password" autocomplete="off" placeholder="Local development: optional">
+<form id="uploadForm">
+<label for="file">Upload a document</label><input id="file" type="file" accept=".pdf,.txt,.md" required>
+<div class="muted">PDF, UTF-8 text or Markdown. Server limits apply.</div>
+<button id="uploadBtn">Index document</button>
+</form>
+<div id="uploadStatus" class="status" role="status"></div>
+<label for="document">Scope question to document ID (optional)</label><input id="document" type="text" placeholder="All indexed documents">
+<div class="hint muted">Only upload documents you are authorized to process. Cloud model providers receive document content for embedding and retrieved passages for answering.</div>
+</section>
+<section class="panel">
+<h2>Ask your documents</h2>
+<form id="questionForm">
+<label for="question">Question</label><textarea id="question" minlength="3" maxlength="2000" placeholder="What is the annual leave policy?" required></textarea>
+<button id="askBtn">Ask question</button>
+</form>
+<div id="queryStatus" class="status" role="status"></div>
+<div id="answer" aria-live="polite"></div>
+<div id="sources"></div>
+</section>
+</div>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const auth = () => byId("key").value ? {"X-API-Key": byId("key").value} : {};
+function status(id,msg,error=false){let el=byId(id);el.textContent=msg;el.classList.toggle("error",error);}
+async function call(path,options) {
+  const response=await fetch(path,options);
+  const body=await response.json().catch(()=>({detail:"Unexpected response"}));
+  if(!response.ok) throw Error(typeof body.detail==="string"?body.detail:JSON.stringify(body.detail));
+  return body;
+}
+byId("uploadForm").addEventListener("submit",async event=>{
+ event.preventDefault();byId("uploadBtn").disabled=true;status("uploadStatus","Indexing document…");
+ try {
+  const form=new FormData();form.append("file",byId("file").files[0]);
+  const data=await call("/v1/documents",{method:"POST",headers:auth(),body:form});
+  byId("document").value=data.document_id;
+  status("uploadStatus",data.filename+" · "+data.chunks_indexed+" chunks indexed\n"+data.elapsed_ms+" ms");
+ } catch(error){status("uploadStatus",error.message,true);}
+ finally{byId("uploadBtn").disabled=false;}
+});
+byId("questionForm").addEventListener("submit",async event=>{
+ event.preventDefault();byId("askBtn").disabled=true;
+ status("queryStatus","Retrieving evidence and generating an answer…");byId("answer").textContent="";byId("sources").replaceChildren();
+ try {
+  const data=await call("/v1/query",{method:"POST",headers:{"Content-Type":"application/json",...auth()},body:JSON.stringify({question:byId("question").value,document_id:byId("document").value.trim()||null})});
+  status("queryStatus",(data.status==="answered"?"Answer":"Insufficient context")+" · "+data.latency_ms+" ms");
+  byId("answer").textContent=data.answer;
+  for (const source of data.sources) {
+   const div=document.createElement("div");div.className="source";
+   const title=document.createElement("strong");title.textContent=source.citation+" · "+source.filename+(source.page?" · Page "+source.page:"");
+   const score=document.createElement("div");score.className="muted";score.textContent="Chunk "+source.chunk+" · cosine score "+source.score;
+   const text=document.createElement("p");text.textContent=source.text;
+   div.append(title,score,text);byId("sources").appendChild(div);
+  }
+ } catch(error){status("queryStatus",error.message,true);}
+ finally{byId("askBtn").disabled=false;}
+});
+</script></body></html>

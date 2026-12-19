@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+qdrant_data/
+qdrant_storage/
+evaluation_results/
+.DS_Store
+.ipynb_checkpoints/
