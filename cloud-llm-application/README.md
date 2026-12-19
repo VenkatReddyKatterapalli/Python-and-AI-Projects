@@ -49,7 +49,7 @@ The CI workflow runs both projects' tests and builds the container. The separate
 4. In GitHub Actions, manually run "Deploy TraceServe to AWS ECS" on main. The workflow retrieves the current task definition, updates the traceserve container image, registers a revision and updates the service. It waits for service stability.
 5. Confirm /health, authenticated /v1/summarize and trace delivery independently. Configure billing alarms and tear down resources you no longer need; AWS and live LLM calls may incur charges.
 
-No AWS resources have been provisioned and no public endpoint exists yet. Docker build, GitHub Actions execution, real model output, and external Langfuse delivery have not been verified locally. The app has no distributed rate limiter, load balancer, or persistent storage included.
+No AWS resources have been provisioned and no public endpoint exists yet. The [GitHub Actions CI run](https://github.com/VenkatReddyKatterapalli/Python-and-AI-Projects/actions/runs/50484376474) passed both Python test jobs and the TraceServe Docker image build. Real model output and external Langfuse delivery remain unverified. The app has no distributed rate limiter, load balancer, or persistent storage included.
 
 ## Interview walkthrough
 
